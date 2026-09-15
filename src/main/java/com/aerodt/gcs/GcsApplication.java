@@ -1,61 +1,38 @@
 package com.aerodt.gcs;
 
 import javafx.application.Application;
-import javafx.application.Platform;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
-
-import java.util.List;
 
 public class GcsApplication extends Application {
 
-    private final XYChart.Series<Number, Number> egtSeries = new XYChart.Series<>();
-    private final XYChart.Series<Number, Number> chtSeries = new XYChart.Series<>();
+    private final TelemetryClient client = new TelemetryClient("http://192.168.31.207:8000");
+    private final String runId = "c0e4a136-f767-4537-b983-edc0aa9d07ff";
 
     @Override
     public void start(Stage stage) {
-        NumberAxis xAxis = new NumberAxis();
-        xAxis.setLabel("Time (s)");
-        NumberAxis yAxis = new NumberAxis();
-        yAxis.setLabel("Temperature (C)");
+        TelemetryChartPanel egtPanel = new TelemetryChartPanel("Engine EGT", "EGT (C)", "egt_c");
+        TelemetryChartPanel chtPanel = new TelemetryChartPanel("Engine CHT", "CHT (C)", "cht_c");
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(10));
+        grid.add(egtPanel.getChart(), 0, 0);
+        grid.add(chtPanel.getChart(), 1, 0);
 
-        LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
-        chart.setTitle("Engine Temperatures");
-        egtSeries.setName("EGT");
-        chtSeries.setName("CHT");
-        chart.getData().add(egtSeries);
-        chart.getData().add(chtSeries);
-
-        chart.setAnimated(false);
-        chart.setCreateSymbols(false);
-
-        Scene scene = new Scene(chart, 800, 500);
+        Scene scene = new Scene(grid, 1200, 650);
         stage.setResizable(true);
-        stage.setWidth(1000);
-        stage.setHeight(650);
         stage.setTitle("Aero Engine DT - Ground Control Station");
         stage.setScene(scene);
         stage.show();
 
-        TelemetryClient client = new TelemetryClient("http://192.168.31.207:8000");
-
         new Thread(() -> {
             try {
-                TelemetryResult result = client.fetchTelemetry("runone", "egt_c,cht_c", 0, 100, 1000);
-
-                Platform.runLater(() -> {
-                    List<Double> time = result.time();
-                    List<Double> egt = result.channels().get("egt_c");
-                    List<Double> cht = result.channels().get("cht_c");
-
-                    for (int i = 0; i < time.size(); i++) {
-                        egtSeries.getData().add(new XYChart.Data<>(time.get(i), egt.get(i)));
-                        chtSeries.getData().add(new XYChart.Data<>(time.get(i), cht.get(i)));
-                    }
-                });
+                TelemetryResult result = client.fetchTelemetry(runId, "egt_c,cht_c", 0, 200, 100);
+                egtPanel.updateData(result);
+                chtPanel.updateData(result);
             } catch (Exception e) {
                 e.printStackTrace();
             }
