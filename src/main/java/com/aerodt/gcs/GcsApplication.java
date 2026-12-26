@@ -17,8 +17,9 @@ import java.util.List;
 
 public class GcsApplication extends Application {
 
-    private final TelemetryClient telemetryClient = new TelemetryClient("http://192.168.31.207:8000");
-    private final RunsClient runsClient = new RunsClient("http://192.168.31.207:8000");
+    private final String apiUrl = AppConfig.apiUrl();
+    private final TelemetryClient telemetryClient = new TelemetryClient(apiUrl);
+    private final RunsClient runsClient = new RunsClient(apiUrl);
 
     private final TelemetryChartPanel egtPanel = new TelemetryChartPanel("Engine EGT", "EGT (C)", "egt_c");
     private final TelemetryChartPanel chtPanel = new TelemetryChartPanel("Engine CHT", "CHT (C)", "cht_c");
