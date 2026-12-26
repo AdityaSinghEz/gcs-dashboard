@@ -7,6 +7,11 @@
 
 A JavaFX ground control station for the **Aero Engine DT** project, a digital twin of a 4-cylinder aero engine. It loads recorded test runs from a telemetry server and plots them as live-style charts.
 
+![RPM, pressure, temperature and per-cylinder charts](docs/dashboard-engine.png)
+![Lambda, battery and average temperature charts](docs/dashboard-lambda.png)
+
+*Screenshots use simulated data. To try it without the real server, run `node tools/mock-server.js`, then start the app.*
+
 ## What it shows
 
 Pick a run from the dropdown and the dashboard draws 10 charts:
